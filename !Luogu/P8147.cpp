@@ -96,16 +96,16 @@ int main() {
             virt[fa] += it->second;
         }
         lastidx = 0;
-        std::vector<std::tuple<int,int,int>> calcs; // (fa, u, cnt): fa --> u (except fa), on the chain all cnt.
-        calcs.reserve(virt.size());
+        std::vector<std::tuple<int,int,int>> edges; // (fa, u, cnt): fa --> u (except fa), on the chain all cnt.
+        edges.reserve(virt.size());
         for (auto it = ++virt.begin(); it != virt.end(); lastidx = it++->first) {
             int fa = lca(lastidx, it->first);
             assert(virt.count(fa)); // Must be an edge <fa, u>
-            calcs.emplace_back(fa, it->first, it->second);
+            edges.emplace_back(fa, it->first, it->second);
         }
         auto calc = [&](int v) {
             int cnt = 0;
-            for (const auto &[p, u, c] : calcs)
+            for (const auto &[p, u, c] : edges)
                 cnt += fs.inquire(u, (v + c - 1) / c) - fs.inquire(p, (v + c - 1) / c);
             return cnt;
         };
