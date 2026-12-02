@@ -11,38 +11,84 @@ using Mint = MB<std::integral_constant<std::decay_t<decltype(MOD)>, MOD>>;
 // using Mint = MB<Dynamic_ModInt>;
 struct Fact{Fact(const int n):aa(n+1,Mint(1)),ia(n+1),sz(n){aa[0]=1;for(int i=1;i<=n;i++)aa[i]=aa[i-1]*i;ia[n]=Mint(1)/aa[n];for(int i=n;i>=1;i--)ia[i-1]=ia[i]*i;}Mint C(int n,int m)const{if(n<0||m<0||n<m)[[unlikely]]return 0;if(n>sz)[[unlikely]]throw std::out_of_range("Expected n < "+std::to_string(sz)+", but found n = "+std::to_string(n)+".");return aa[n]*ia[m]*ia[n-m];}Mint A(int n,int m)const{if(n<0||m<0||n<m)[[unlikely]]return 0;if(n>sz)[[unlikely]]throw std::out_of_range("Expected n < "+std::to_string(sz)+", but found n = "+std::to_string(n)+".");return aa[n]*ia[n-m];}Mint F(int n)const{if(n<0)[[unlikely]]return 0;if(n>sz)[[unlikely]]throw std::out_of_range("Expected n < "+std::to_string(sz)+", but found n = "+std::to_string(n)+".");return aa[n];}private:std::vector<Mint>aa,ia;const int sz;};
 // Fact F(5000000);
-Mint f[N][N], g[N][N], _tf[N*2][N*2], _tg[N*2][N*2];
+Mint f[N][N], g[N][N], sf[N][N], sg[N][N], _tf[N*3][N*3], _tg[N*3][N*3];
 #define tf(i, j) _tf[i+N][j+N]
 #define tg(i, j) _tg[i+N][j+N]
-int a[N], p[N];
+int a[N], p[N], lmt[N];
+#define For(i, s, t) for (int i = (s); i <= (t); i++)
+#define roF(i, s, t) for (int i = (s); i >= (t); i--)
 int main() {
     int n, m;
     scanf("%d%d", &n, &m);
-    for (int i = 1; i <= n; i++)
-        scanf("%d", &a[i]);
-    for (int i = 1; i <= n; i++)
-        scanf("%d", &p[i]);
-    for (int i = 1; i <= n; i++) {
+    For(i, 1, n) scanf("%d", &a[i]);
+    For(i, 1, n) scanf("%d", &p[i]);
+    f[0][0] = sf[0][0] = 1;
+    g[0][0] = sg[n+1][0] = 1;
+    roF(i, n, 1) lmt[i] = lmt[i+1] + std::max(a[i], 1);
+    For(i, 1, n) lmt[i] = m - lmt[i+1];
+    for (int i = 1; i <= n; i++) fprintf(stderr, "%d%c", lmt[i], " \n"[i==n]);
+    For(i, 1, n) {
         if (a[i]) {
             memset(_tf, 0, sizeof _tf);
-            for (int j = 0; j + a[i] <= m; j++)
-                for (int k = 0; k <= m; k++) {
-                    tf(j + a[i], k + a[i]) += f[j][k];
-                    tf(j + a[i], k - a[i]) += f[j][k];
-                }
-            for (int j = 0; j <= m; j++) {
-                for (int k = 0; k <= m; k++)
-                    f[j][k] = tf(j, k);
-                for (int k = -m; k < 0; k++)
-                    f[j][0] += tf(j, k) * p[i];
+            For(j, 0, lmt[i-1]) For(k, 0, lmt[i-1]) {
+                tf(j + a[i], k + a[i]) += f[j][k];
+                tf(j + a[i], k - a[i]) += f[j][k];
+            }
+            For(j, 0, lmt[i]) {
+                For(k, 0, lmt[i]) f[j][k] = tf(j, k);
+                For(k, -a[i], -1) f[j][0] += tf(j, k) * p[i];
             }
         } else {
-            for (int j = 0; j <= m; j++)
-                for (int k = 0; k <= m; k++) {
-                    tf(j, k) = tf(j-1, k-1) + f[i][j];
-                    tg(j, k) = tg(j-1, k+1) + f[i][j];
+            memset(_tf, 0, sizeof _tf);
+            memset(_tg, 0, sizeof _tg);
+            For(j, 0, lmt[i-1])
+                For(k, 0, lmt[i-1]) {
+                    tf(j+1, k+1) += f[j][k];
+                    tf(j+m+1, k+m+1) -= f[j][k];
+                    tg(j+1, k-1) += f[j][k];
+                    tg(j+m+1, k-m-1) -= f[j][k];
                 }
-
+            For(j, 0, lmt[i]) For(k, 0, lmt[i]) tf(j, k) += tf(j-1, k-1);
+            For(j, 0, lmt[i]) For(k, -m, lmt[i-1]) tg(j, k) += tg(j-1, k+1);
+            For(j, 0, lmt[i]) {
+                For(k, 0, lmt[i]) f[j][k] = tf(j, k) + tg(j, k);
+                For(k, -m, -1) f[j][0] += tg(j, k) * p[i];
+            }
         }
+        For(j, 0, lmt[i]) sf[i][j] = f[j][0];
     }
+    For(i, 1, n) lmt[i] = lmt[i-1] + std::max(a[i], 1);
+    roF(i, n, 1) lmt[i] = m - lmt[i-1];
+    roF(i, n, 1) {
+        if (a[i]) {
+            memset(_tf, 0, sizeof _tf);
+            For(j, 0, lmt[i+1]) For(k, 0, lmt[i+1]) {
+                tf(j + a[i], k + a[i]) += g[j][k];
+                tf(j + a[i], k - a[i]) += g[j][k];
+            }
+            For(j, 0, lmt[i]) {
+                For(k, 0, lmt[i]) g[j][k] = tf(j, k);
+                For(k, -a[i], -1) sg[i][j] += tf(j, k) * p[i];
+            }
+        } else {
+            memset(_tf, 0, sizeof _tf);
+            memset(_tg, 0, sizeof _tg);
+            For(j, 0, lmt[i+1]) For(k, 0, lmt[i+1]) {
+                tf(j+1, k+1) += g[j][k];
+                tf(j+m+1, k+m+1) -= g[j][k];
+                tg(j+1, k-1) += g[j][k];
+                tg(j+m+1, k-m-1) -= g[j][k];
+            }
+            For(j, 0, lmt[i]) For(k, 0, lmt[i]) tf(j, k) += tf(j-1, k-1);
+            For(j, 0, lmt[i]) For(k, -m, lmt[i+1]) tg(j, k) += tg(j-1, k+1);
+            For(j, 0, lmt[i]) {
+                For(k, 0, lmt[i]) g[j][k] = tf(j, k) + tg(j, k);
+                For(k, -m, -1) sg[i][j] += tg(j, k) * p[i];
+            }
+        }
+        For(j, 0, lmt[i]) g[j][0] += sg[i][j];
+    }
+    Mint ans = 0;
+    For(i, 0, n) For(j, 0, m) ans += sf[i][j] * sg[i+1][m-j];
+    printf("%d\n", ans);
 }
