@@ -1,8 +1,5 @@
 #include <bits/stdc++.h>
-constexpr int N = 500005, B = 4, SH = 9, INF = 1e9;
-#ifdef CLANGD
-# define N 1
-#endif
+constexpr int N = 500005, B = 2048, SH = 10;
 struct Sum1 {
     int64_t a[N + (1<<SH)], b[(N>>SH)+1];
     int lmt;
@@ -52,14 +49,14 @@ int main() {
     std::sort(que+1, que+1+q);
 
 { // 对 [1,n] 分块，先处理所有散块询问，和整纯色块询问
-    std::map<std::pair<int,int>, std::pair<int,int>> odt = {{{1, n}, {0, 0}}}; // 对于连续段 [l,r] 维护 (time, val)
-    auto locate = [&](int p) { return --odt.upper_bound({p, INF}); }; // 找到包含 p 的段
+    std::map<int, std::tuple<int,int,int>> odt = {{1, {n, 0, 0}}}; // 对于连续段 [l,r] 维护 (time, val)
+    auto locate = [&](int p) { return --odt.upper_bound(p); }; // 找到包含 p 的段
     auto inquireBF = [&](int ql, int qr) {
         auto it = locate(ql);
         for (; it != odt.end(); ++it) {
-            auto [l, r] = it->first;
+            auto l = it->first;
             if (l > qr) break;
-            auto [t, v] = it->second;
+            auto [r, t, v] = it->second;
             l = std::max(l, ql), r = std::min(r, qr);
             f1.update(t, v * (r - l + 1LL));
         }
@@ -70,24 +67,22 @@ int main() {
         if (op[i].o == 1) {
                 // 先清散块
                 auto it = locate(ql);
-                const auto [l, r] = it->first;
-                const auto dat = it->second;
+                const auto l = it->first;
+                const auto [r, t, v] = it->second;
                 if (l <= ql && r >= qr) {
                     odt.erase(it);
-                    if (l < ql) odt[{l, ql-1}] = dat;
-                    if (r > qr) odt[{qr+1, r}] = dat;
+                    if (l < ql) odt[l] = {ql-1, t, v};
+                    if (r > qr) odt[qr+1] = {r, t, v};
                 } else {
                     auto it2 = locate(qr);
-                    assert(it != it2);
-                    auto [l2, r2] = it2->first;
-                    auto dat2 = it2->second;
+                    auto [r2, t2, v2] = it2->second;
                     odt.erase(it2), it = odt.erase(it);
-                    if (l < ql) odt[{l, ql-1}] = dat;
-                    if (r2 > qr) odt[{qr+1, r2}] = dat2;
-                    for (; it != odt.end() && it->first.first <= qr; it = odt.erase(it));
+                    if (l < ql) odt[l] = {ql-1, t, v};
+                    if (r2 > qr) odt[qr+1] = {r2, t2, v2};
+                    for (; it != odt.end() && it->first <= qr; it = odt.erase(it));
                 }
                 // 后加贡献
-                odt[{ql, qr}] = {i, op[i].v};
+                odt[ql] = {qr, i, op[i].v};
                 const int64_t bv = 1LL * op[i].v * B;
                 tag[bl] = (ql == B*bl && qr >= B*(bl+1)-1) ? Tag{bv, i} : Tag{};
                 tag[br] = (ql <= B*br && qr == B*(br+1)-1) ? Tag{bv, i} : Tag{};
@@ -114,8 +109,8 @@ int main() {
 
     for (int L=0, R=B-1; L <= n; L+=B, R+=B) { // 然后处理整混色块，只处理 [l,r] 这一部分的贡献。
         f2.clear();
-        std::map<std::pair<int,int>, std::pair<int,int>> odt = {{{L, R}, {0, 0}}}; // 对于连续段 [l,r] 维护 (time, val, c[time])
-        auto locate = [&](int p) { return --odt.upper_bound({p, INF}); }; // 找到包含 p 的段
+        std::map<int, std::tuple<int,int,int>> odt = {{{L}, {R, 0, 0}}}; // 对于连续段 [l,r] 维护 (time, val, c[time])
+        auto locate = [&](int p) { return --odt.upper_bound(p); }; // 找到包含 p 的段
         bool same = true; // 纯色块标记
         int c = 0; // 在时刻 i [L,R] 被完整覆盖的次数
         for (int i = 1, j = 1; i <= m && j <= q; i++) {
@@ -124,40 +119,40 @@ int main() {
                 if (op[i].o == 1) {
                     // 先清散块
                     auto it = locate(ql);
-                    auto [l, r] = it->first;
-                    auto [t1, v1] = it->second;
+                    auto l = it->first; auto [r, t1, v1] = it->second;
                     if (l <= ql && r >= qr) {
                         if (!same) f2.updatePre(t1, -v1 * (qr - ql + 1LL), c);
+                        else f2.updatePre(t1, v1 * (ql-l + r-qr + 0LL), c);
                         it = odt.erase(it);
-                        if (l < ql) odt[{l, ql-1}] = {t1, v1};
-                        if (r > qr) odt[{qr+1, r}] = {t1, v1};
+                        if (l < ql) odt[l] = {ql-1, t1, v1};
+                        if (r > qr) odt[qr+1] = {r, t1, v1};
                     } else {
                         auto it2 = locate(qr);
-                        assert(it != it2);
-                        auto [l2, r2] = it2->first;
-                        auto [t2, v2] = it2->second;
+                        auto l2 = it2->first; auto [r2, t2, v2] = it2->second;
                         if (!same)
                             f2.updatePre(t1, -v1 * (r - ql + 1LL), c),
                             f2.updatePre(t2, -v2 * (qr - l2 + 1LL), c);
-                        odt.erase(it2), it = odt.erase(it);
-                        if (l < ql) odt[{l, ql-1}] = {t1, v1};
-                        if (r2 > qr) odt[{qr+1, r2}] = {t2, v2};
-                        for (; it != odt.end() && it->first.first <= qr; it = odt.erase(it)) {
-                            auto [ll, rr] = it->first; auto [tt, vv] = it->second;
+                       odt.erase(it2), it = odt.erase(it);
+                        if (l < ql) odt[l] = {ql-1, t1, v1};
+                        if (r2 > qr) odt[qr+1] = {r2, t2, v2};
+                        for (; it != odt.end(); it = odt.erase(it)) {
+                            auto ll = it->first;
+                            if (ll > qr) break;
+                            auto [rr, tt, vv] = it->second;
                             f2.updatePre(tt, -vv * (rr - ll + 1LL), c);
                         }
                     }
                     // 后加贡献
                     same = ql == L && qr == R;
-                    odt[{ql, qr}] = {i, op[i].v};
+                    odt[ql] = {qr, i, op[i].v};
                     if (!same) f2.updatePre(i, op[i].v * (qr - ql + 1LL), c);
                 } else {
                     if (ql == L && qr == R && !same) ++c; // 判断是不是整混色块
                 }
-            }
+            } 
             for (; j <= q && que[j].r == i; j++)
                 ans[que[j].id] += f2.at(que[j].l, c);
         }
     }
-    for (int i = 1; i <= q; i++) printf("%lld\n", ans[i]);
+    for (int i = 1; i <= q; i++) std::cout << ans[i] << '\n';
 }
