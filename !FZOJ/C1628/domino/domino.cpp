@@ -27,7 +27,7 @@ struct Mat {
 int n, m;
 void dfs1(int u, int s, int a, int t) {
     if (u == n) {
-        trans[]
+        
     }
 
 }
