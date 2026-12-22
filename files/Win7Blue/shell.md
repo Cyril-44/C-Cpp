@@ -89,3 +89,23 @@ PORT      STATE SERVICE
 172.17.226.209 SZS
 172.17.226.208 CZ
 172.17.226.210 ZZY
+
+```js
+const response = await fetch(
+    'http://172.17.226.198/OnlineJudge/virtual_start.php',
+    {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        credentials: 'same-origin',
+        body: new URLSearchParams({
+            contest_id: '1628',
+            token: '90bf1e516144bfc28c1df7f6a220559d'
+        })
+    }
+);
+console.log('Status:', response.status);            // 查看 HTTP 状态
+console.log('Redirected:', response.redirected);    // 查看是否发生跳转
+console.log('URL:', response.url);                  // 查看最终 URL
+const html = await response.text();                 // 获取服务器返回的 HTML
+console.log(html);
+```

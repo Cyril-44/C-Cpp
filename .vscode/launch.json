@@ -5,6 +5,29 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "(lldb) Launch",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/.vscode/a.out",
+            "args": ["${workspaceFolder}/a.dmp"],
+            "stopAtEntry": false,
+            "cwd": "${fileDirname}",
+            "environment": [
+                {
+                    "name": "ASAN_OPTIONS",
+                    "value": "detect_leaks=0:abort_on_error=1:disable_coredump=0"
+                },
+                {
+                    "name": "UBSAN_OPTIONS",
+                    "value": "abort_on_error=1:halt_on_error=1:disable_coredump=0"
+                }
+            ],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "miDebuggerPath": "/usr/bin/lldb-24",
+            "preLaunchTask": "Cpp Debug Build"
+        },
+        {
             "name": "(gdb) Launch",
             "type": "cppdbg",
             "request": "launch",
@@ -36,7 +59,6 @@
             ],
             "preLaunchTask": "Cpp Debug Build"
         },
-
         {
             "name": "(gdb) Launch (No Prebuild)",
             "type": "cppdbg",
