@@ -44,7 +44,7 @@ struct BIT {
     int inq(int p) { int res = 0; for (; p > 0; p -= p & -p) res += tr[p]; return res; }
 } f2;
 int main() {
-    int q;
+    int q;  
     scanf("%d%d", &n, &q);
     for (int i = 1; i <= n; i++) scanf("%d%d", &x[i], &h[i]);
     for (int i = 1; i <= q; i++) {
@@ -52,11 +52,11 @@ int main() {
         qry[r].emplace_back(l, i);
         ans[i] = r - l + 1;
     }
+    x[0] = x[1], x[n+1] = x[n];
     for (int i = 1; i <= n; i++) {
-        lp[i] = std::upper_bound(x+1, x+1+n, x[i] - h[i]) - x;
-        rp[i] = std::lower_bound(x+1, x+1+n, x[i] + h[i]) - x - 1;
+        lp[i] = std::upper_bound(x, x+1+n, x[i] - h[i]) - x;
+        rp[i] = std::lower_bound(x+1, x+2+n, x[i] + h[i]) - x - 1;
     }
-    lp[1] = 0, rp[n] = n+1;
     // for (int i = 1; i <= n; i++) fprintf(stderr, "%d %d\n", lp[i], rp[i]);
     auto func = [](int *a, int *p) {
         std::priority_queue<std::pair<int,int>> pq;
@@ -64,8 +64,8 @@ int main() {
         for (int i = 1; i <= n; i++) {
             while (!pq.empty()) {
                 auto [v, u] = pq.top();
-                pq.pop();
                 if ((v = -v) > x[i]) break;
+                pq.pop();
                 f1.update(u);
             }
             a[i] = std::min(p[i], f1.inquire(p[i], i));
@@ -76,6 +76,7 @@ int main() {
     func(l, lp);
     std::reverse(rp+1, rp+1+n);
     std::reverse(x+1, x+1+n);
+    std::reverse(h+1, h+1+n);
     for (int i = 1; i <= n; i++) x[i] = -x[i];
     for (int i = 1; i <= n; i++) rp[i] = n - rp[i] + 1;
     func(r, rp);

@@ -1,38 +1,6 @@
 #include <bits/stdc++.h>
-namespace FastI {
-    char buf[1 << 20], *p1, *p2;
-    inline char gc() {
-        if (p1 == p2) {
-            p2 = (p1=buf) + fread(buf, 1, sizeof buf, stdin);
-            if (p1 == p2) return -1;
-        }
-        return *p1++;
-    }
-    inline void in(int &x) {
-        char ch = gc();
-        while (ch < '0') ch = gc();
-        for (x = 0; ch >= '0'; ch = gc())
-            x = (x << 3) + (x << 1) + (ch ^ '0');
-    }
-} using FastI::in;
-struct FastO {
-    char buf[1 << 20], *p1 = buf;
-    const char *p2 = buf + sizeof(buf);
-    void pc(char ch) {
-        if (p1 == p2) fwrite(buf, sizeof buf, 1, stdout), p1=buf;
-        *p1++ = ch;
-    }
-    void flush() { fwrite(buf, p1-buf, 1, stdout), p1=buf; }
-    ~FastO() { flush(); }
-    void operator()(int64_t x, char follow = '\n') {
-        if (x < 0) pc('-'), x = -x;
-        int8_t sta[20];
-        sta[sta[0] = 1] = x % 10;
-        while (x /= 10) sta[++sta[0]] = x % 10;
-        while (sta[0]) pc(sta[sta[0]--] | '0');
-        if (follow) pc(follow);
-    }
-} out;
+template<typename bb>concept IntegerWithI128=std::integral<bb>||std::same_as<bb,__int128_t>||std::same_as<bb,__uint128_t>;class FastInputStream{static constexpr size_t db=1<<20;char eb[db];char*fb=nullptr,*gb=nullptr;FILE*hb;public:FastInputStream(FILE*ib=stdin):hb(ib){}[[gnu::always_inline]]char get(){if(fb==gb){fb=eb;gb=eb+fread(eb,1,db,hb);if(fb==gb)return EOF;}return*fb++;}FastInputStream&operator>>(bool&kb){int lb=get();while(~lb&&lb!='0'&&lb!='1')lb=get();kb=(lb=='1');return*this;}FastInputStream&operator>>(char&mb){mb=get();while(mb==' '||mb=='\r'||mb=='\n'||mb=='\t')mb=get();return*this;}template<IntegerWithI128 nb>FastInputStream&operator>>(nb&ob){int pb=get();bool qb=false;while(~pb&&(pb<'0'||pb>'9')&&pb!='-')pb=get();if constexpr(std::is_signed_v<nb>||std::same_as<nb,__int128_t>){if(pb=='-'){qb=true;pb=get();}}ob=0;while(pb>='0'&&pb<='9'){ob=(ob<<3)+(ob<<1)+(pb^'0');pb=get();}if(qb)ob=-ob;return*this;}template<std::floating_point rb>FastInputStream&operator>>(rb&sb){int tb=get();bool ub=false;while(~tb&&(tb<'0'||tb>'9')&&tb!='-')tb=get();if(tb=='-'){ub=true;tb=get();}__uint128_t vb=0;while(tb>='0'&&tb<='9'){vb=(vb<<3)+(vb<<1)+(tb^'0');tb=get();}sb=static_cast<rb>(vb);if(tb=='.'){rb wb=1.0;for(tb=get();tb>='0'&&tb<='9';tb=get()){sb+=(tb^'0')*(wb/=10.0);}}if(ub)sb=-sb;return*this;}FastInputStream&operator>>(char*xb){int yb=get();while(~yb&&(yb<=' '))yb=get();while(~yb&&(yb>' '))*xb++=yb,yb=get();*xb='\0';return*this;}}fin;class FastOutputStream{static constexpr size_t Bb=1<<20;char Cb[Bb],*Db=Cb;FILE*Eb;long double Fb=5e-6;unsigned char Gb=6;public:FastOutputStream(FILE*Hb=stdout):Eb(Hb){setvbuf(Eb,nullptr,_IONBF,0);}~FastOutputStream(){flush();}void flush(){fwrite(Cb,1,Db-Cb,Eb);Db=Cb;}[[gnu::always_inline]]void put(char Kb){if(Db==Cb+Bb)flush();*Db++=Kb;}unsigned char precision()const{return Gb;}FastOutputStream&precision(int Mb){Gb=Mb;Fb=0.5;while(Mb--)Fb*=0.1;return*this;}FastOutputStream&operator<<(char Nb){put(Nb);return*this;}FastOutputStream&operator<<(const char*Ob){while(*Ob)put(*Ob++);return*this;}FastOutputStream&operator<<(const std::string&Pb){for(char c:Pb)put(c);return*this;}template<IntegerWithI128 Qb>FastOutputStream&operator<<(Qb Rb){if(Rb==0){put('0');return*this;}Qb Sb=Rb;if constexpr(std::is_signed_v<Qb>||std::same_as<Qb,__int128_t>){if(Sb<0){put('-');Sb=-Sb;}}static char Tb[64];int Ub=0;while(Sb){Tb[Ub++]=static_cast<char>(Sb%10)^'0';Sb/=10;}while(Ub)put(Tb[--Ub]);return*this;}template<std::floating_point Vb>FastOutputStream&operator<<(Vb Wb){Wb+=Fb;if(Wb<0){put('-');Wb=-Wb;}__uint128_t Xb=static_cast<__uint128_t>(Wb);*this<<Xb;Vb Yb=Wb-static_cast<Vb>(Xb);if(Gb>0){put('.');for(unsigned Zb=Gb;Zb;--Zb){Yb*=10;int _b=static_cast<int>(Yb);put(_b^'0');Yb-=_b;}}return*this;}}fout;
+
 constexpr int N = 50005, M = 500005;
 #ifdef CLANGD
 #define N 5
@@ -66,6 +34,14 @@ void fetch(int u=1, int l=1, int r=n) {
 struct SegTr {
     std::vector<int> backup;
     struct Node {
+        struct Mat { // Max+ 矩阵
+            int64_t a00, a10; // [a00, -oo      ]
+            bool a11;         // [a10, -oo * a11]
+            friend Mat operator*(Mat x, Mat y) {
+                return Mat{ x.a00 + y.a00,
+                            std::max(x.a10 + y.a00, )                };
+            }
+        };
         int64_t mx, add, hmx, hadd;
         bool st;
         void pull(int64_t ad, int64_t had = 0) {
@@ -131,10 +107,9 @@ struct SegTr {
     }
 } f;
 int main() {
-    int m, q;
-    in(n), in(m), in(q);
+    int m, q; fin >> n >> m >> q;
     for (int l1, l2, r1, r2, x; m--; ) {
-        in(l1), in(l2), in(r1), in(r2), in(x);
+        fin >> l1 >> l2 >> r1 >> r2 >> x;
         mods[l1].emplace_back(l2, r2, x);
         mods[r1+1].emplace_back(l2, r2, -x);
     }
@@ -188,5 +163,5 @@ int main() {
         }
     }
     for (int i = 1; i <= q; i++)
-        out(ans[i]);
+        fout << ans[i] << '\n';
 }
