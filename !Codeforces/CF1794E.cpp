@@ -36,24 +36,22 @@ using Mint = MB<std::integral_constant<std::decay_t<decltype(MOD)>, MOD>>;
 // using Mint = MB<Dynamic_ModInt>;
 struct Fact{Fact(const int n):aa(n+1,Mint(1)),ia(n+1),sz(n){aa[0]=1;for(int i=1;i<=n;i++)aa[i]=aa[i-1]*i;ia[n]=Mint(1)/aa[n];for(int i=n;i>=1;i--)ia[i-1]=ia[i]*i;}Mint C(int n,int m)const{if(n<0||m<0||n<m)[[unlikely]]return 0;if(n>sz)[[unlikely]]throw std::out_of_range("Expected n < "+std::to_string(sz)+", but found n = "+std::to_string(n)+".");return aa[n]*ia[m]*ia[n-m];}Mint A(int n,int m)const{if(n<0||m<0||n<m)[[unlikely]]return 0;if(n>sz)[[unlikely]]throw std::out_of_range("Expected n < "+std::to_string(sz)+", but found n = "+std::to_string(n)+".");return aa[n]*ia[n-m];}Mint F(int n)const{if(n<0)[[unlikely]]return 0;if(n>sz)[[unlikely]]throw std::out_of_range("Expected n < "+std::to_string(sz)+", but found n = "+std::to_string(n)+".");return aa[n];}private:std::vector<Mint>aa,ia;const int sz;};
 // Fact F(5000000);
-Mint f1[N], f2[N], f[N], base[N];
+Mint f2[N], f[N], base[N];
 
-constexpr Mint B = 10;
+constexpr Mint B = 998244853;
 int sz[N];
 void dfs1(int u, int fa, int dep) {
-    f1[u] = base[dep], f2[u] = 1;
+    f2[u] = 1;
     for (int v : g[u]) if (v != fa) {
         dfs1(v, u, dep + 1);
-        f1[u] += f1[v];
         f2[u] += f2[v] * B;
     }
 }
 Mint iinv;
 void dfs2(int u, int fa, Mint add, Mint inv) {
-    f[u] = f1[u] * inv + add;
-    fprintf(stderr, "%ld %ld %ld %ld %ld\n", f[u], f1[u], f2[u], add, inv);
+    f[u] = f2[u] + add;
     for (int v : g[u]) if (v != fa)
-        dfs2(v, u, add * B + f2[u] - f2[v] * B, inv * iinv);
+        dfs2(v, u, (add + f2[u] - f2[v] * B) * B, inv * iinv);
 }
 inline void solveSingleTestCase() {
     int n;
@@ -77,10 +75,7 @@ inline void solveSingleTestCase() {
     iinv = Mint(1) / B;
     dfs2(1, 0, 0, 1);
     vector<int> ans;
-    For(i, 1, n) {
-        fprintf(stderr, "%ld\n", f[i]);
-        if (opts.count(int64_t(f[i]))) ans.push_back(i);
-    }
+    For(i, 1, n) if (opts.count(int64_t(f[i]))) ans.push_back(i);
     cout << ans.size() << '\n';
     for (int x : ans) cout << x << ' ';
     cout << '\n';
