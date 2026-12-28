@@ -7,7 +7,7 @@ constexpr auto MOD = 998244353;
 using Mint = MB<std::integral_constant<std::decay_t<decltype(MOD)>, MOD>>;
 
 Mint hn[7], hr[7];
-Mint early[2501], base[2801], add[2801];
+Mint early[2401], base[2801], add[2801];
 inline bool isleap(int64_t y) { return (!(y%4) && y%100) || !(y%400); }
 int main() {
     for (int m = 1, cnt = 0; m <= 12; m++)
@@ -16,7 +16,7 @@ int main() {
     for (int m = 1, cnt = 0; m <= 12; m++)
         for (int d = 1; d <= M[m] + (m==2); d++)
             hr[(m + d + 6 * (++cnt)) % 7] += m * d;
-    for (int y = 2026, l = 0; y <= 2500; y++) {
+    for (int y = 2026, l = 0; y <= 2400; y++) {
         if (isleap(y))
             early[y] = y * hr[l], ++l %= 7;
         else
