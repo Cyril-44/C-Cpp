@@ -13,13 +13,13 @@ constexpr inline T modInv(T x, T y) { // x * u ≡ 1 (mod y)
 }
 
 template<class Mod, typename Mod::value_type Default = 0>
-requires std::integral<typename Mod::value_type>
+requires std::signed_integral<typename Mod::value_type>
 class ModBase {
     using Int = typename Mod::value_type;
     Int value;
     template<typename T> constexpr Int normalize(T x) {
         if constexpr (std::is_unsigned_v<T>)
-            return x < T(mod()) ? x : x % T(mod());
+            return x < mod() ? x : x % mod();
         else {
             Int res = -mod() < x && x < mod() ? x : x % mod();
             return (res < 0 ? res + mod() : res);
@@ -42,7 +42,7 @@ public:
     constexpr ModBase& operator*=(const ModBase& rv) {
         if constexpr (std::is_same_v<Int, int>)
             value = normalize((uint64_t)value * rv.value);
-        else if constexpr (std::is_same_v<Int, int64_t>)
+        else if constexpr (std::is_same_v<Int, int64_t> || std::is_same_v<Int, long long>)
             value = normalize((unsigned __int128)value * rv.value);
         else 
             value = normalize(value * rv.value);
@@ -50,7 +50,7 @@ public:
     }
     constexpr ModBase& operator/=(const ModBase& rv) { return *this *= ModBase(modInv(rv.value, mod())); }
     template<std::integral T> constexpr ModBase& operator^=(T n) {
-        if (n < 0) assert(value != 0), value = 1 / value, n = -n;
+        if (n < 0) assert(value != 0), *this = 1 / *this, n = -n;
         ModBase tmp = *this;
         for (*this = 1; n; n >>= 1) {
             if (n & 1) *this *= tmp;
@@ -114,10 +114,16 @@ Fact F(10000);
 constexpr Mint M1 = 1, M2 = 3, M3 = M1 + M2, M4 = M3 / M2, M5 = M4 ^ 4, M6 = M5 * M2, M7 = 4/M3, M8 = 9*M6, M9 = M8/1145154*M6 ^ 4;
 constexpr auto F1 = !M1;
 int main() {
-    1 + Mint(1);
-    Mint abc = 1;
-    abc += 2;
-    sqrt(Mint(5));
-    M9();
+    static_assert(Mint(-1) == MOD - 1);
+    static_assert(Mint(MOD) == 0);
+    static_assert(Mint(true) == 1);
+    static_assert(Mint(uint8_t(255)) == 255);
+    static_assert(Mint(uint16_t(65535)) == 65535);
+    static_assert(Mint(2) / 2 == 1);
+    static_assert(1 / Mint(2) * 2 == 1);
+    static_assert((Mint(2) ^ -1) * 2 == 1);
+    static_assert((Mint(0) ^ 0) == 1);
+    static_assert((Mint(2) ^ (MOD - 1)) == 1);
+    static_assert(Mint(MOD - 1) + Mint(MOD - 1) == MOD - 2);
     return 0;
 }
